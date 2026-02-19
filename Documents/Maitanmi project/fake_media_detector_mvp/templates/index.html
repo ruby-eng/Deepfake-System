@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fake Media Detection System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; padding: 20px; }
+        .card { margin-bottom: 20px; }
+        .alert-verdict { font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 class="mb-4 text-center">Fake Media Detection System</h1>
+
+    <!-- IMAGE -->
+    <div class="card p-3">
+        <h3>Image Detection</h3>
+        <form id="imageForm" class="mb-2">
+            <input type="file" id="imageInput" class="form-control mb-2" required>
+            <button type="submit" class="btn btn-primary">Upload Image</button>
+        </form>
+        <div id="imageResult" class="mt-2"></div>
+    </div>
+
+    <!-- VIDEO -->
+    <div class="card p-3">
+        <h3>Video Detection</h3>
+        <form id="videoForm" class="mb-2">
+            <input type="file" id="videoInput" class="form-control mb-2" required>
+            <button type="submit" class="btn btn-primary">Upload Video</button>
+        </form>
+        <div id="videoResult" class="mt-2"></div>
+    </div>
+
+    <!-- AUDIO -->
+    <div class="card p-3">
+        <h3>Audio Detection</h3>
+        <form id="audioForm" class="mb-2">
+            <input type="file" id="audioInput" class="form-control mb-2" accept=".wav,.mp3" required>
+            <button type="submit" class="btn btn-primary">Upload Audio</button>
+        </form>
+        <div id="audioResult" class="mt-2"></div>
+    </div>
+
+    <!-- TEXT -->
+    <div class="card p-3">
+        <h3>Text Detection</h3>
+        <form id="textForm" class="mb-2">
+            <textarea id="textInput" class="form-control mb-2" placeholder="Paste your text here..." required></textarea>
+            <button type="submit" class="btn btn-primary">Check Text</button>
+        </form>
+        <div id="textResult" class="mt-2"></div>
+    </div>
+</div>
+
+<script>
+function renderResult(containerId, data){
+    const container = document.getElementById(containerId);
+    let color = 'secondary';
+    if(data.verdict.includes("Fake") || data.verdict.includes("AI")) color = 'danger';
+    if(data.verdict.includes("Real") || data.verdict.includes("Human")) color = 'success';
+    
+    container.innerHTML = `
+        <div class="alert alert-${color}">
+            <p class="alert-verdict">Verdict: ${data.verdict}</p>
+            <p>Authenticity Score: ${data.confidence.toFixed(2)}</p>
+            <p>Risk Level: ${data.risk_level}</p>
+        </div>
+    `;
+}
+
+document.getElementById("imageForm").onsubmit = async e => {
+    e.preventDefault();
+    let file = document.getElementById("imageInput").files[0];
+    let formData = new FormData(); formData.append("file", file);
+    let res = await fetch("/detect/image",{method:"POST",body:formData});
+    let data = await res.json(); renderResult("imageResult", data);
+};
+
+document.getElementById("videoForm").onsubmit = async e => {
+    e.preventDefault();
+    let file = document.getElementById("videoInput").files[0];
+    let formData = new FormData(); formData.append("file", file);
+    let res = await fetch("/detect/video",{method:"POST",body:formData});
+    let data = await res.json(); renderResult("videoResult", data);
+};
+
+document.getElementById("audioForm").onsubmit = async e => {
+    e.preventDefault();
+    let file = document.getElementById("audioInput").files[0];
+    let formData = new FormData(); formData.append("file", file);
+    let res = await fetch("/detect/audio",{method:"POST",body:formData});
+    let data = await res.json(); renderResult("audioResult", data);
+};
+
+document.getElementById("textForm").onsubmit = async e => {
+    e.preventDefault();
+    let text = document.getElementById("textInput").value;
+    let formData = new FormData(); formData.append("text", text);
+    let res = await fetch("/detect/text",{method:"POST",body:formData});
+    let data = await res.json(); renderResult("textResult", data);
+};
+</script>
+</body>
+</html>
